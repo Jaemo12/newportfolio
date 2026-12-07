@@ -143,3 +143,10 @@ body::after {
   100% { transform: translateY(0); opacity: 0; }
 }
 
+
+/* the neon script in the hero */
+@keyframes signFlicker {
+  0%, 41%, 43%, 46%, 100% { opacity: 1; }
+  42% { opacity: 0.75; }
+  45% { opacity: 0.3; }
+}

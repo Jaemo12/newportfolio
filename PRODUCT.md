@@ -15,15 +15,11 @@ Two audiences, weighted equally:
 
 ## Product Purpose
 
-A single-page personal portfolio for Amit Samant (Arlington, Texas) that turns a visit into either a job conversation or a project inquiry. Success is a recruiter reaching out or downloading the resume, or a client sending a message through the contact form.
+A single-page personal portfolio for Amit Samant (Dallas, Texas) that turns a visit into either a job conversation or a project inquiry. Success is a recruiter reaching out or downloading the resume, or a client sending a message through the contact form.
 
 ## Positioning
 
-Three claims, held together, that a generic full-stack portfolio can't make:
-
-- **Engineer and artist.** Technical depth alongside a real art practice, shown in the Art Portfolio and offered as commissioned digital art.
-- **AI product builder.** A Master's in Artificial Intelligence (Texas A&M University–Corpus Christi, 2022–2024) plus shipped AI products: AI Diary / MindScape, ReviewFlix, RecipeGenius, and the TIMIO AI Chrome extension.
-- **Quality and full stack.** Builds the product end to end and leads quality engineering (currently Quality Engineering Lead at Cognixia), so the work ships reliably.
+A software developer who also ships their own apps and makes art: network automation at AT&T by day; apps, games and drawing by night.
 
 ## Operating Context
 
@@ -51,13 +47,14 @@ These must be kept by any redesign:
 
 ## Evidence on Hand
 
-- **Work history** (`app/workex/page.tsx`): Cognixia, Quality Engineering Lead (Feb 2025–present), manual testing cycles cut by 35% and test coverage up 30%; TIMIO, AI Chrome Extension Architect (May 2024–Feb 2025), 45% increase in daily active users; Cognizant, Senior Software Engineer (Jul 2020–May 2022), deployment efficiency up more than 50%.
-- **Education**: M.S. Artificial Intelligence, Texas A&M University–Corpus Christi (2022–2024); B.S. Computer Science, DIT University, India (2016–2020).
-- **Projects** with screenshots in `public/`: AI Diary (`aiDiary1–13.png`, `aidiary.png`), ReviewFlix, RecipeGenius (`recipe.png`).
-- **Artwork**: `public/artwork1–4`. **Photos**: `public/photo1–6`, hero imagery, and videos.
-- **Resume**: `public/resume.pdf`.
-- **Links**: GitHub (Jaemo12), LinkedIn (amitsamant12), Twitter, Instagram, Facebook.
-- **Not on hand**: no client testimonials, freelance case studies, pricing, or press. Future work must not invent them.
+Source of truth for facts: the resume (`public/resume.pdf`, Dec 2026).
+
+- **Work**: AT&T, Software Developer (06/2025 to present); TIMIO, Software Developer (05/2024 to 05/2025); Cognizant, Software Developer (07/2020 to 05/2022).
+- **Education**: Master's in Computer Science, Texas A&M University Corpus Christi (2022 to 2024); B.Tech in Computer Science, DIT University (2016 to 2020).
+- **Case studies** with real screenshots in `public/work/`: JournAI, BeatLab, Neon Arena (public repo `Jaemo12/game1`), Job Radar, Ship or Slop. Most repos are private, so no source links for them.
+- **Other projects**: Stock Scout, Orbital Salvage, Emberfall, Dual Horizon, PokéPack Ripper (public repo), distro, Wildwood Learning.
+- **Artwork**: eight drawings in `public/art/gallery/`, picked from the artist's own gallery (`ArtImages/`), titled with their Instagram captions.
+- **Not on hand**: testimonials, live demo URLs, pricing, press. Do not invent them.
 
 ## Product Principles
 

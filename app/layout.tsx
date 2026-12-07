@@ -21,9 +21,9 @@ const script = Cedarville_Cursive({
 });
 
 export const metadata: Metadata = {
-  title: "Amit Samant | Quality engineer, AI product builder, artist",
+  title: "Amit Samant | Software developer, app builder, artist",
   description:
-    "Full-stack developer, quality engineering lead and digital artist in Arlington, Texas. See the AI products, the work history, and the art, then get in touch.",
+    "Software developer in Dallas, Texas. Case studies of JournAI, BeatLab, Neon Arena and more, plus work history and art.",
 };
 
 export default function RootLayout({

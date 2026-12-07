@@ -31,42 +31,34 @@ Two faces through `next/font` in `app/layout.tsx`:
 
 ## Structure
 
-Sections live in `app/sections/*.tsx` (not routes); shared pieces in `app/components/`. `app/components/testimonials.tsx` renders nothing until real quotes are added to its list.
+Sections live in `app/sections/*.tsx`; shared pieces in `app/components/`. Order:
 
-1. Hero: name, one line, two actions, three facts, and the neon scene.
-2. Marquee ticker of the three roles.
-3. **Story** (`app/components/story.tsx`): one pinned 330vh stage. Three statements (quality, AI, art) cross-fade and the whole screen changes field color. A tick bar shows progress.
-4. About, Work, Projects, Art, Services, Socials, Contact.
+1. **Hero**: the name cut out of a dark curtain over the eye painting; scrolling dives through the letters.
+2. **Experience**: giant artwork-filled company names, counting numbers, the AT&T cell-grid illustration.
+3. Marquee, then **Selected work**: a pinned stage; each project bursts open in its own colours, with live links.
+4. **More things I made**: an index; on a mouse a preview of the hovered project trails the cursor. Phones show inline thumbnails.
+5. **Art**: a pinned sideways gallery of eight drawings, linked to Instagram.
+6. **About** (bone): headline, a statement that lights up word by word, then Me / Toolkit / Education.
+7. **Contact** (orange finale): big headline, magnetic email, a minimal underline form, socials, freelance line, location. Services and socials were merged in here.
+8. **Footer**: the name set edge to edge, small print, back to top.
 
-Lists are hairline-ruled rows with a heavy 2px rule on top. Buttons are pills: solid signal or ink, or a 2px outline that fills on hover.
+## Flair, all drawn from the hero painting
 
-## Play
-
-- Hero (`app/sections/hero.tsx`, `neonScene.tsx`, `particles.tsx`): the scene is stacked above the text at every size. The neon sign (with a swoosh under "Repeat", two twinkling sparkles and a slow breathing glow) hangs in open dark space above a wet floor; every edge of the scene dissolves into the page color, so it has no visible box. It sits above a wet floor that mirrors it (one WebGL shader; reflection flickers with the tube). Warm dust drifts in the sign's light and reacts to the cursor: it swirls away, leaves a spark trail, lights up and connects with thin threads nearby, and bursts on click or tap. Phones get a lighter shader and fewer particles. Falls back to the CSS sign without WebGL; with reduced motion it draws one still frame. CTA buttons pull toward the cursor (`magnetic.tsx`).
-- Work is a horizontal film strip on wide screens. Each job has a drawn illustration instead of a photo (`scenes.tsx`): a test run ticking green (Cognixia), a growth curve drawing itself (TIMIO), a delivery pipeline with flowing dashes (Cognizant). They lean toward the cursor.
-- Projects: each project has a drawn, animated product illustration (`projectScenes.tsx`). Clicking one morphs the illustration into a full-screen detail view (shared-element `layoutId` transition) with the story, features, stack and links; Esc or the close button reverses it and returns focus.
-- About: a monogram with Ink, Pixels, AI, Testing, React and Next.js orbiting it replaces the stock photo; skills slide and light up on hover; an education timeline draws itself.
-- Section headlines rise out of a mask word by word (`headline.tsx`). Konami code triggers confetti. A progress bar and film grain sit over the page.
-
-## Motion
-
-- The sign flickers on.
-- The story's scroll-linked cross-fades and a slow parallax on its image.
-- Marquee (pauses on hover, stops under reduced motion).
-- One fade-and-rise reveal per section.
-- Anime dividers (Pikachu, Spirited Away, anime girl, Naruto) stand on a hairline between sections; animations are in `public/anim/*.json` and load near the viewport.
-
-## Do not
-
-- Add a third typeface or a second accent color.
-- Add gradient text, kickers above headings, section numbers, glass blur, or hard offset shadows.
-- Bring back the fake loader or hidden-until-scroll content.
-
-## Performance notes
-
-- Artwork is served from `public/art/` (about 0.1 to 0.5 MB each); the 14 to 20 MB originals stay in `public/` unreferenced. Keep new photos under about 2000px on the long side.
-- Lottie animations are fetched only when near the viewport; the WebGL scene and particles pause when off-screen.
+- The mouse paints a brush stroke in the painting's pigments that dries in under a second (`components/paintTrail.tsx`).
+- Company names fill with artwork, not flat color.
+- Two counter-running tickers speed up and lean with scroll velocity (`components/marquee.tsx`).
+- Art is a pinned sideways gallery on wide screens, with framed paintings that swing as they pass.
 
 ## Navigation
 
-`app/sections/navbar.tsx` is a floating capsule: script name, links with a highlight that glides to the hovered link (`layoutId`), an orange dot under the current section, a Start a project pill, and Resume on extra-wide screens. It tucks away when scrolling down and returns when scrolling up. On phones the menu opens as a rounded sheet with staggered links.
+`sections/navbar.tsx` is a frame, not a bar: script name and current section top left, Dallas time, "Let's talk" and "Menu" top right, all in a difference blend so they read over any colour. It tucks away on scroll down. "Menu" opens a full-screen index (clip-path wipe, staggered giant links, an artwork preview per link, email, socials, resume); Escape closes it and smooth scroll pauses while it is open.
+
+## Performance notes
+
+- Screenshots are in `public/work/` (about 100 to 220 KB each); artwork in `public/art/`.
+- WebGL scene, particles and Lottie pause or load only when near the viewport.
+
+## Do not
+
+- Add gradient text, kickers above headings, section numbers, or invented claims.
+- Add a second smooth-scroll library.

@@ -1,224 +1,275 @@
 'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { ArrowUpRight, FileText, Menu, X } from 'lucide-react';
+import Image from 'next/image';
+import { gsap } from 'gsap';
+import { ArrowUpRight } from 'lucide-react';
+import { scrollToId } from '../components/scrollToId';
 
 const LINKS = [
-  { label: 'About', id: 'about' },
-  { label: 'Work', id: 'workex' },
-  { label: 'Projects', id: 'projects' },
-  { label: 'Art', id: 'art' },
-  { label: 'Services', id: 'services' },
-  { label: 'Contact', id: 'contact' },
+  { label: 'Experience', id: 'experience', img: '/art/artwork2.jpg' },
+  { label: 'Projects', id: 'work', img: '/work/journai.jpg' },
+  { label: 'Art', id: 'art', img: '/art/gallery/n002.jpg' },
+  { label: 'About', id: 'about', img: '/art/gallery/n030.webp' },
+  { label: 'Contact', id: 'contact', img: '/art/gallery/n022.webp' },
 ];
 
-const goTo = (id: string) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+const SOCIALS = [
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/amitsamant12' },
+  { label: 'GitHub', href: 'https://github.com/Jaemo12' },
+  { label: 'Instagram', href: 'https://instagram.com/_grim_jaw_' },
+];
+
+/** Live Dallas clock. Rendered after mount so server and client agree. */
+const useDallasTime = () => {
+  const [time, setTime] = useState('');
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' });
+    const tick = () => setTime(fmt.format(new Date()));
+    tick();
+    const id = setInterval(tick, 15000);
+    return () => clearInterval(id);
+  }, []);
+  return time;
 };
 
-const ease = [0.16, 1, 0.3, 1] as const;
-
 /**
- * A floating capsule. A highlight glides to whichever link you hover, a dot
- * marks the section you are in, and the bar tucks away when you scroll down
- * and returns when you scroll up.
+ * A frame, not a bar: small labels pinned to the top corners that stay
+ * legible over any colour (difference blend). "Menu" opens a full-screen
+ * index with large links, each previewing a piece of my work.
  */
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState('');
-  const [hover, setHover] = useState<string | null>(null);
+  const [preview, setPreview] = useState(0);
   const lastY = useRef(0);
+  const panel = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const first = useRef(true);
+  const time = useDallasTime();
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 40);
-      if (y > 140 && y > lastY.current + 6) setHidden(true);
-      else if (y < lastY.current - 6 || y < 140) setHidden(false);
+      if (y > 160 && y > lastY.current + 6) setHidden(true);
+      else if (y < lastY.current - 6 || y < 160) setHidden(false);
       lastY.current = y;
     };
-    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // The section nearest the middle of the viewport is the current one.
   useEffect(() => {
-    const observer = new IntersectionObserver(
+    const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' }
     );
     ['home', ...LINKS.map((l) => l.id)].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) observer.observe(el);
+      if (el) io.observe(el);
     });
-    return () => observer.disconnect();
+    return () => io.disconnect();
   }, []);
 
+  // open / close choreography
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const el = panel.current;
+    if (!el) return;
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const d = (s: number) => (reduce ? 0 : s);
+    const q = gsap.utils.selector(el);
+    if (open) {
+      window.__lenis?.stop();
+      gsap.set(el, { visibility: 'visible' });
+      const tl = gsap.timeline();
+      tl.fromTo(el, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: d(0.75), ease: 'expo.inOut' })
+        .fromTo(q('[data-line]'), { yPercent: 110 }, { yPercent: 0, stagger: 0.06, duration: d(0.8), ease: 'expo.out' }, d(0.35))
+        .fromTo(q('[data-fade]'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, stagger: 0.05, duration: d(0.6) }, d(0.55));
+      (q('a')[0] as HTMLElement | undefined)?.focus({ preventScroll: true });
+      const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+      window.addEventListener('keydown', onKey);
+      return () => {
+        tl.kill();
+        window.removeEventListener('keydown', onKey);
+      };
+    }
+    window.__lenis?.start();
+    gsap.to(el, {
+      clipPath: 'inset(0 0 100% 0)',
+      duration: d(0.6),
+      ease: 'expo.inOut',
+      onComplete: () => void gsap.set(el, { visibility: 'hidden' }),
+    });
   }, [open]);
 
+  const go = (id: string) => {
+    const wasOpen = open;
+    setOpen(false);
+    if (wasOpen) toggle.current?.focus({ preventScroll: true });
+    setTimeout(() => scrollToId(id), wasOpen ? 380 : 0);
+  };
+
+  const current = LINKS.find((l) => l.id === active);
+  const activeIndex = Math.max(0, LINKS.findIndex((l) => l.id === active));
+
   return (
-    <motion.header
-      className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4"
-      animate={{ y: hidden && !open ? -110 : 0, opacity: hidden && !open ? 0 : 1 }}
-      transition={{ duration: 0.45, ease }}
-    >
-      <LayoutGroup>
-        <div className="pointer-events-auto relative w-full max-w-[calc(100vw-1.5rem)] lg:w-auto">
-          <nav
-            aria-label="Primary"
-            className={`flex items-center justify-between gap-2 rounded-full border px-3 py-2 pl-5 shadow-[0_10px_40px_rgba(0,0,0,0.5)] transition-colors duration-500 sm:gap-4 ${
-              scrolled || open ? 'border-bone/20 bg-ink/85 backdrop-blur-md' : 'border-bone/10 bg-ink/40 backdrop-blur-sm'
-            }`}
-          >
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-[90] text-white mix-blend-difference transition-transform duration-500 ease-out ${
+          hidden && !open ? '-translate-y-full' : ''
+        }`}
+      >
+        <div className="flex items-center justify-between gap-6 px-5 py-4 sm:px-8 sm:py-5">
+          <div className="flex items-baseline gap-4">
             <a
               href="#home"
               onClick={(e) => {
                 e.preventDefault();
-                goTo('home');
+                go('home');
               }}
-              className="whitespace-nowrap font-script text-[1.7rem] leading-none text-bone transition-[text-shadow] duration-300 hover:[text-shadow:0_0_12px_#fff,0_0_26px_var(--signal)] sm:text-3xl"
+              className="whitespace-nowrap font-script text-[1.75rem] leading-none sm:text-3xl"
             >
               Amit Samant
             </a>
+            <span className="hidden text-xs font-semibold uppercase tracking-[0.14em] opacity-70 md:inline">
+              {current ? `/ ${current.label}` : '/ Software developer & artist'}
+            </span>
+          </div>
 
-            <ul className="relative hidden items-center lg:flex" onMouseLeave={() => setHover(null)}>
-              {LINKS.map((l) => (
-                <li key={l.id} className="relative">
-                  {hover === l.id && (
-                    <motion.span
-                      layoutId="nav-hover"
-                      aria-hidden
-                      className="absolute inset-0 rounded-full bg-bone/10"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    />
-                  )}
+          <div className="flex items-center gap-6 text-xs font-semibold uppercase tracking-[0.14em]">
+            <span className="hidden tabular-nums opacity-70 sm:inline">{time && `Dallas ${time}`}</span>
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                go('contact');
+              }}
+              className="hidden underline decoration-1 underline-offset-[6px] hover:decoration-2 md:inline"
+            >
+              Let&apos;s talk
+            </a>
+            <button
+              ref={toggle}
+              type="button"
+              aria-expanded={open}
+              aria-controls="site-menu"
+              onClick={() => {
+                if (!open) setPreview(activeIndex);
+                setOpen((v) => !v);
+              }}
+              className="group flex items-center gap-3 py-2 uppercase"
+            >
+              <span>{open ? 'Close' : 'Menu'}</span>
+              <span aria-hidden className="relative block h-3 w-7">
+                <span
+                  className={`absolute left-0 top-0 h-[2px] w-full bg-current transition-transform duration-500 ${
+                    open ? 'translate-y-[5px] rotate-45' : 'group-hover:translate-x-1'
+                  }`}
+                />
+                <span
+                  className={`absolute bottom-0 left-0 h-[2px] w-full bg-current transition-transform duration-500 ${
+                    open ? '-translate-y-[5px] -rotate-45' : 'group-hover:-translate-x-1'
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div
+        ref={panel}
+        id="site-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+        data-lenis-prevent
+        className="invisible fixed inset-0 z-[88] overflow-y-auto bg-ink text-bone"
+        style={{ clipPath: 'inset(0 0 100% 0)' }}
+      >
+        <div className="mx-auto grid min-h-full max-w-7xl content-center gap-10 px-6 pb-10 pt-28 sm:px-8 lg:grid-cols-12 lg:items-center">
+          <nav aria-label="Primary" className="lg:col-span-7">
+            <ul onMouseLeave={() => setPreview(activeIndex)}>
+              {LINKS.map((l, i) => (
+                <li key={l.id} className="overflow-hidden">
                   <a
+                    data-line
                     href={`#${l.id}`}
-                    aria-current={active === l.id ? 'true' : undefined}
-                    onMouseEnter={() => setHover(l.id)}
-                    onFocus={() => setHover(l.id)}
+                    onMouseEnter={() => setPreview(i)}
+                    onFocus={() => setPreview(i)}
                     onClick={(e) => {
                       e.preventDefault();
-                      goTo(l.id);
+                      go(l.id);
                     }}
-                    className={`relative block px-4 py-2 text-sm font-medium transition-colors duration-200 ${
-                      active === l.id ? 'text-bone' : 'text-paper-dim hover:text-bone'
+                    className={`display group flex items-center gap-5 py-1 !text-[clamp(3.25rem,9vw,7rem)] !leading-[0.95] transition-colors duration-300 ${
+                      preview === i ? 'text-bone' : 'text-bone/30'
                     }`}
                   >
-                    {l.label}
-                    {active === l.id && (
-                      <motion.span
-                        layoutId="nav-active"
-                        aria-hidden
-                        className="absolute inset-x-0 -bottom-0.5 mx-auto h-1 w-1 rounded-full bg-signal"
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      />
-                    )}
+                    <span className="transition-transform duration-500 ease-out group-hover:translate-x-4">{l.label}</span>
+                    {active === l.id && <span aria-hidden className="h-3 w-3 shrink-0 rounded-full bg-signal" />}
                   </a>
                 </li>
               ))}
             </ul>
+          </nav>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+          <div
+            data-fade
+            className="relative hidden aspect-[4/5] w-full max-w-md justify-self-end overflow-hidden rounded-sm lg:col-span-5 lg:block"
+          >
+            {LINKS.map((l, i) => (
+              <Image
+                key={l.id}
+                src={l.img}
+                alt=""
+                fill
+                sizes="30vw"
+                className={`object-cover transition-all duration-700 ease-out ${
+                  preview === i ? 'scale-100 opacity-100' : 'scale-110 opacity-0'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="grid gap-8 border-t border-bone/15 pt-8 text-sm sm:grid-cols-3 lg:col-span-12">
+            <div data-fade>
+              <p className="uppercase tracking-[0.14em] text-paper-dim">Write</p>
+              <a href="mailto:samantamitus@gmail.com" className="mt-2 inline-block text-lg font-semibold hover:text-signal">
+                samantamitus@gmail.com
+              </a>
+            </div>
+            <div data-fade>
+              <p className="uppercase tracking-[0.14em] text-paper-dim">Elsewhere</p>
+              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-lg font-semibold">
+                {SOCIALS.map((s) => (
+                  <li key={s.label}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-signal">
+                      {s.label} <ArrowUpRight size={15} aria-hidden />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div data-fade>
+              <p className="uppercase tracking-[0.14em] text-paper-dim">Resume</p>
               <a
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-paper-dim transition-colors duration-200 hover:bg-bone/10 hover:text-bone xl:inline-flex"
+                className="mt-2 inline-flex items-center gap-1 text-lg font-semibold hover:text-signal"
               >
-                <FileText size={15} aria-hidden /> Resume
+                Download PDF <ArrowUpRight size={15} aria-hidden />
               </a>
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  goTo('contact');
-                }}
-                className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-signal px-4 py-2 text-sm font-bold text-ink transition-colors duration-200 hover:bg-bone"
-              >
-                Start a project
-                <ArrowUpRight
-                  size={15}
-                  aria-hidden
-                  className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </a>
-              <button
-                type="button"
-                aria-label={open ? 'Close menu' : 'Open menu'}
-                aria-expanded={open}
-                aria-controls="mobile-menu"
-                onClick={() => setOpen((v) => !v)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-bone transition-colors hover:bg-bone/10 lg:hidden"
-              >
-                {open ? <X size={20} /> : <Menu size={20} />}
-              </button>
             </div>
-          </nav>
-
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                id="mobile-menu"
-                initial={{ opacity: 0, y: -10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                transition={{ duration: 0.3, ease }}
-                className="absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-bone/20 bg-ink/95 p-3 shadow-[0_20px_60px_rgba(0,0,0,0.6)] lg:hidden"
-              >
-                <motion.ul
-                  initial="hidden"
-                  animate="show"
-                  variants={{ show: { transition: { staggerChildren: 0.045, delayChildren: 0.08 } }, hidden: {} }}
-                >
-                  {LINKS.map((l) => (
-                    <motion.li
-                      key={l.id}
-                      variants={{ hidden: { opacity: 0, x: -14 }, show: { opacity: 1, x: 0, transition: { duration: 0.35, ease } } }}
-                    >
-                      <a
-                        href={`#${l.id}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setOpen(false);
-                          goTo(l.id);
-                        }}
-                        className={`flex items-center justify-between rounded-2xl px-4 py-3 text-xl font-semibold transition-colors ${
-                          active === l.id ? 'bg-bone/10 text-bone' : 'text-paper-dim hover:bg-bone/5 hover:text-bone'
-                        }`}
-                      >
-                        {l.label}
-                        {active === l.id && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />}
-                      </a>
-                    </motion.li>
-                  ))}
-                  <motion.li
-                    variants={{ hidden: { opacity: 0, x: -14 }, show: { opacity: 1, x: 0, transition: { duration: 0.35, ease } } }}
-                  >
-                    <a
-                      href="/resume.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 flex items-center gap-2 rounded-2xl border border-bone/20 px-4 py-3 text-lg font-semibold text-bone transition-colors hover:bg-bone hover:text-ink"
-                    >
-                      <FileText size={18} aria-hidden /> Resume
-                    </a>
-                  </motion.li>
-                </motion.ul>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          </div>
         </div>
-      </LayoutGroup>
-    </motion.header>
+      </div>
+    </>
   );
 };
 

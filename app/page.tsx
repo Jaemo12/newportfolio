@@ -3,78 +3,64 @@
 import React from 'react';
 import Navbar from './sections/navbar';
 import Hero from './sections/hero';
+import Experience from './sections/experience';
+import Work from './sections/work';
+import More from './sections/more';
+import ArtPortfolio from './sections/art';
 import AboutSection from './sections/about';
-import WorkExperience from './sections/workex';
-import Projects from './sections/projects';
+import ContactMePage from './sections/contact';
+import Footer from './components/footer';
 import { AnimeDivider } from './components/animeDivider';
 import { Marquee } from './components/marquee';
-import { Story } from './components/story';
 import { Konami } from './components/konami';
 import { Testimonials } from './components/testimonials';
 import { ScrollProgress } from './components/scrollProgress';
-import SocialsPage from './sections/social';
-import ContactMePage from './sections/contact';
-import ArtPortfolio from './sections/art';
-import Footer from './components/footer';
-import { SectionTransition } from './components/sectionTransition';
-import ServicesPage from './sections/services';
+import { SmoothScroll } from './components/smooth';
+import { Cursor } from './components/cursor';
+import { PaintTrail } from './components/paintTrail';
 
-const HomePage: React.FC = () => {
-  return (
-    <>
-      <main className="bg-ink text-bone">
-        <ScrollProgress />
-        <Konami />
-        <Navbar />
-        
-        <SectionTransition id="home" effect="zoom">
-          <Hero />
-        </SectionTransition>
-        
-        <Marquee items={['Quality engineer', 'AI product builder', 'Artist']} />
-        <AnimeDivider character="pikachu" label="Pikachu, an anime favorite" />
+// Sections with pinned or sticky scenes are not wrapped in transformed
+// containers, which would stop them pinning.
+const HomePage: React.FC = () => (
+  <main className="bg-ink text-bone">
+    <SmoothScroll />
+    <Cursor />
+    <PaintTrail />
+    <ScrollProgress />
+    <Konami />
+    <Navbar />
 
-        <Story />
+    <section id="home">
+      <Hero />
+    </section>
+    <section id="experience">
+      <Experience />
+    </section>
 
-        <SectionTransition id="about" effect="slide">
-          <AboutSection />
-        </SectionTransition>
-        
-        <AnimeDivider character="spiritedaway" label="Spirited Away, an anime favorite" />
+    <Marquee items={['Software developer', 'App builder', 'Artist']} />
 
-        <SectionTransition id="workex" effect="slide">
-          <WorkExperience />
-        </SectionTransition>
-        
-        <SectionTransition id="projects" effect="flip">
-          <Projects />
-        </SectionTransition>
-        
-        <Testimonials />
-        <AnimeDivider character="animeGirl" label="An anime girl" />
+    <section id="work">
+      <Work />
+    </section>
+    <section id="more">
+      <More />
+    </section>
 
-        <SectionTransition id="art" effect="slide">
-          <ArtPortfolio />
-        </SectionTransition>
-        
-        
-        
-        <SectionTransition id="services" effect="slide">
-          <ServicesPage />
-        </SectionTransition>
-        <AnimeDivider character="naruto" label="Naruto, an anime favorite" />
+    <AnimeDivider character="animeGirl" label="An anime girl" />
+    <section id="art">
+      <ArtPortfolio />
+    </section>
 
-        <SectionTransition id="social" effect="slide">
-          <SocialsPage />
-        </SectionTransition>
-        <SectionTransition id="contact" effect="zoom">
-          <ContactMePage />
-        </SectionTransition>
-        
-        <Footer />
-      </main>
-    </>
-  );
-};
+    <section id="about">
+      <AboutSection />
+    </section>
+    <Testimonials />
+
+    <section id="contact">
+      <ContactMePage />
+    </section>
+    <Footer />
+  </main>
+);
 
 export default HomePage;
